@@ -4,7 +4,7 @@
  * Desarrollado por: David Coragua
  * Versión: V1.0
  */
-/* Módulo «Inicio» → «Resumen general»: indicadores y gráficos del periodo. */
+/* Módulo «Inicio» → «Dashboard General»: indicadores y gráficos del periodo. */
 import { useState, type ReactNode } from "react";
 import { api, type Antenas, type Resumen } from "./api";
 import { BotonesCalor, Delta, MapaCalor } from "./comunes";

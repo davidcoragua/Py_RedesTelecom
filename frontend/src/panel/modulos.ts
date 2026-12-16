@@ -22,7 +22,7 @@ export const ORDEN_MODULOS: Vista[] = ["resumen", "antenas", "clientes", "usuari
 // Grupos de submódulos de cada módulo. «solo»: única área que lo ve · «filtro»: filtros de la lista de clientes
 const SUBMODULOS: Record<Vista, [string, Submodulo[]][]> = {
   resumen: [
-    ["", [{ id: "general", t: "Resumen general", ico: "cuadros" }]],
+    ["", [{ id: "general", t: "Dashboard General", ico: "cuadros" }]],
   ],
   antenas: [
     ["Monitoreo", [
