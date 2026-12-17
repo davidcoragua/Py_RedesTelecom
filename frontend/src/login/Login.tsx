@@ -9,6 +9,7 @@
  *   2. Código de 6 dígitos de la app de autenticación (la primera vez, escaneando el QR).
  */
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { avisarCaida } from "../comun/caida";
 
 type Paso =
   | { paso: "clave" }
@@ -24,6 +25,7 @@ async function enviar(url: string, cuerpo: object): Promise<{ r: Response; d: Re
     headers: { "Content-Type": "application/json", "X-CSRFToken": csrf(), Accept: "application/json" },
     body: JSON.stringify(cuerpo),
   });
+  if (r.status === 503) void avisarCaida();
   const d = await r.json().catch(() => ({}));
   return { r, d };
 }
@@ -68,6 +70,7 @@ export default function Login() {
         campoClave.current?.select();
       }
     } catch {
+      void avisarCaida();
       setError("No hay conexión con el servidor.");
     }
     setEnviando(false);
@@ -87,6 +90,7 @@ export default function Login() {
       if (String(d.error || "").includes("venció")) setPaso({ paso: "clave" });
       else campoCodigo.current?.focus();
     } catch {
+      void avisarCaida();
       setError("No hay conexión con el servidor.");
     }
     setEnviando(false);

@@ -13,6 +13,7 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from nucleo import vistas
 from nucleo.seguridad import ip_cliente, leer_json
 
 from . import registro as servicio
@@ -30,6 +31,8 @@ def pagina(request, sitio: str | None = None):
 
 def no_encontrado(request, *args):
     """Una foto que no existe (o /admin en el puerto del WiFi) no devuelve el portal entero."""
+    if request.META.get("castillo.modo") != "portal" and request.path.startswith("/admin"):
+        return vistas.no_encontrado(request)   # portal y plataforma en un mismo puerto: la página del castillo
     return HttpResponseNotFound()
 
 

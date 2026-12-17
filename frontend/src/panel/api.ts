@@ -6,6 +6,8 @@
  */
 /* Conexión con la API (Django REST Framework) y los tipos de sus respuestas. */
 
+import { avisarCaida } from "../comun/caida";
+
 // Token CSRF de Django (ASVS V3.5): la plantilla lo deja en <meta name="csrf-token">; sin él, el servidor rechaza el POST
 export const csrf = () => document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || "";
 
@@ -16,7 +18,9 @@ export class SesionVencida extends Error {}
 
 /** GET a la API. Si la sesión venció vuelve al login; si la clave es temporal pide cambiarla. */
 export async function api<T>(url: string): Promise<T> {
-  const r = await fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } });
+  const r = await fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .catch((e) => { void avisarCaida(); throw e; });
+  if (r.status === 503) void avisarCaida();
   if (r.status === 401) { location.replace("/admin/login"); throw new SesionVencida(); }
   if (r.status === 403 && (await r.clone().json().catch(() => ({}))).debeCambiar) {
     avisos.debeCambiarClave();

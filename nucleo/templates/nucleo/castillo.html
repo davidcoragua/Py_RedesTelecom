@@ -1,0 +1,211 @@
+{% load static %}<!doctype html>
+<!--
+  Propiedad: Asociación Civil Castillo de Chancay
+  Ruc: 20601172420
+  Desarrollado por: David Coragua
+  Versión: V1.0
+  Pantalla de error y de caída: el castillo del ERP con personajes medievales animados (solo SVG y CSS, sin scripts).
+  La usan nucleo/vistas.py (400, 403, 404, 500, 503), el service worker (panel/sw.js) y frontend/src/comun/caida.ts.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ titulo }} · El Castillo de Chancay</title>{% if reintentar %}
+  <meta http-equiv="refresh" content="15">{% endif %}
+  <link rel="icon" href="{% static 'comun/img/logo.jpg' %}">
+  <style>
+    @font-face { font-family: "Manrope"; src: url("{% static 'comun/fuentes/Manrope.woff' %}") format("woff"); font-weight: 200 800; font-display: swap; }
+    @font-face { font-family: "Prata"; src: url("{% static 'comun/fuentes/Prata.woff' %}") format("woff"); font-weight: 400; font-display: swap; }
+    :root { --noche: #0A1A33; --noche-2: #13294D; --oro: #D4A24C; --oro-claro: #F2D49B; --muro: #10264A; --texto: #C9D4E5; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; min-height: 100%; display: grid; place-items: center; padding: 32px 16px;
+      font: 15px/1.6 "Manrope", system-ui, "Segoe UI", sans-serif; color: var(--texto); -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 28% 8%, #fff7 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 44% 22%, #fff6 50%, transparent 51%), radial-gradient(1px 1px at 63% 12%, #fff8 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 78% 26%, #fff6 50%, transparent 51%), radial-gradient(1px 1px at 90% 9%, #fff7 50%, transparent 51%),
+        radial-gradient(1px 1px at 7% 40%, #fff5 50%, transparent 51%), radial-gradient(1px 1px at 95% 44%, #fff5 50%, transparent 51%),
+        radial-gradient(ellipse at 50% 110%, #1d3a66 0%, transparent 60%),
+        linear-gradient(180deg, var(--noche) 0%, var(--noche-2) 100%);
+      background-attachment: fixed;
+    }
+    .escena { width: min(760px, 100%); text-align: center; }
+    .dibujo { position: relative; width: min(580px, 100%); margin: 0 auto 8px; }
+    .dibujo .num { position: absolute; inset: -18px 0 auto; font: 400 clamp(110px, 30vw, 190px)/1 "Prata", Georgia, serif; color: var(--oro); opacity: .09; letter-spacing: .04em; user-select: none; }
+    .dibujo svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+    .luna { fill: var(--oro-claro); opacity: .9; }
+    .muro { fill: var(--muro); stroke: var(--oro); stroke-width: 1.6; stroke-linejoin: round; }
+    .hueco { fill: #050E1D; stroke: var(--oro); stroke-width: 1.4; }
+    .reja { stroke: var(--oro); stroke-width: 1.2; opacity: .85; }
+    .cadena { stroke: var(--oro); stroke-width: 1.2; stroke-dasharray: 3 2.5; fill: none; }
+    .ventana { fill: var(--oro-claro); opacity: .85; animation: titilar 4s ease-in-out infinite; }
+    .ventana.b { animation-delay: 1.3s; } .ventana.c { animation-delay: 2.6s; }
+    .asta { stroke: var(--oro); stroke-width: 1.4; }
+    .bandera { fill: var(--oro); transform-box: fill-box; transform-origin: left center; animation: ondear 2.4s ease-in-out infinite; }
+    .bandera.b { animation-delay: .6s; } .bandera.c { animation-delay: 1.1s; }
+    .suelo { stroke: var(--oro); stroke-width: 1.2; opacity: .45; }
+    .cartel { font: 700 11px/1 "Manrope", sans-serif; fill: var(--noche); letter-spacing: .12em; }
+    /* Personajes: cada grupo animado gira sobre su propio punto (0,0) */
+    .p g, .p path, .p circle { transform-origin: 0 0; }
+    .linea { fill: none; stroke: var(--oro); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .acero { fill: #8FA6C9; } .acero-osc { fill: #5E769C; } .piel { fill: #E8BF95; } .rojo { fill: #B5403A; } .vino { fill: #7E2A3A; }
+    .cuero { fill: #8A5A33; } .oro { fill: var(--oro); } .crema { fill: var(--oro-claro); } .verde { fill: #3F8F7A; } .tinta { fill: #0A1A33; }
+    .pierna { stroke: #5E769C; stroke-width: 3; stroke-linecap: round; }
+    .patrulla { animation: patrulla 14s linear infinite; }
+    .paso { animation: paso .7s ease-in-out infinite alternate; } .paso.b { animation-direction: alternate-reverse; }
+    .bote { animation: bote .35s ease-in-out infinite alternate; }
+    .ronda { animation: ronda 9s ease-in-out infinite; }
+    .martillo { animation: martillo .9s cubic-bezier(.5, 0, .9, .5) infinite; }
+    .chispa { opacity: 0; animation: chispa .9s linear infinite; }
+    .toca { animation: toca 4s ease-in-out infinite; }
+    .nota { opacity: 0; animation: nota 4s ease-out infinite; } .nota.b { animation-delay: .35s; } .nota.c { animation-delay: .7s; }
+    .malabar { animation: malabar 1.5s linear infinite; } .malabar.b { animation-delay: -.5s; } .malabar.c { animation-delay: -1s; }
+    .mano { animation: mano .375s ease-in-out infinite alternate; } .mano.b { animation-direction: alternate-reverse; }
+    .vuelo { animation: vuelo 18s linear infinite; }
+    .planeo { animation: planeo 3s ease-in-out infinite alternate; }
+    .ala { animation: ala .55s ease-in-out infinite alternate; }
+    @keyframes patrulla { 0%, 100% { transform: translateX(0) scaleX(1); } 46% { transform: translateX(118px) scaleX(1); } 50% { transform: translateX(118px) scaleX(-1); } 96% { transform: translateX(0) scaleX(-1); } }
+    @keyframes paso { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+    @keyframes bote { from { transform: translateY(0); } to { transform: translateY(-1.2px); } }
+    @keyframes ronda { 0%, 12%, 100% { transform: translateX(0) scaleX(1); } 42%, 55% { transform: translateX(28px) scaleX(1); } 60% { transform: translateX(28px) scaleX(-1); } 94% { transform: translateX(0) scaleX(-1); } }
+    @keyframes martillo { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(75deg); } 62%, 70% { transform: rotate(0); } }
+    @keyframes chispa { 0%, 58% { opacity: 0; transform: scale(.2); } 64% { opacity: 1; transform: scale(1); } 85%, 100% { opacity: 0; transform: scale(1.7); } }
+    @keyframes toca { 0%, 55%, 100% { transform: rotate(-14deg); } 8%, 42% { transform: rotate(8deg); } }
+    @keyframes nota { 0%, 6% { opacity: 0; transform: translate(0, 0); } 12% { opacity: 1; } 36%, 100% { opacity: 0; transform: translate(-16px, -12px); } }
+    @keyframes malabar { 0% { transform: translate(-9px, 0); } 12% { transform: translate(-7px, -13px); } 25% { transform: translate(-3px, -21px); } 37% { transform: translate(3px, -21px); } 50% { transform: translate(7px, -13px); } 62% { transform: translate(9px, 0); } 80% { transform: translate(0, 4px); } 100% { transform: translate(-9px, 0); } }
+    @keyframes mano { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+    @keyframes vuelo { from { transform: translateX(-120px); } to { transform: translateX(560px); } }
+    @keyframes planeo { from { transform: translateY(-5px); } to { transform: translateY(9px); } }
+    @keyframes ala { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
+    .ceja { display: inline-flex; align-items: center; gap: 10px; margin: 6px 0 12px; color: var(--oro); font-weight: 700; font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; }
+    .ceja::before, .ceja::after { content: ""; width: 28px; height: 1px; background: currentColor; opacity: .6; }
+    h1 { margin: 0 0 12px; font: 400 clamp(28px, 6vw, 40px)/1.15 "Prata", Georgia, serif; color: #fff; }
+    p.lema { margin: 0 auto 26px; max-width: 470px; color: var(--texto); }
+    .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; transition: transform .15s, background .15s, border-color .15s; }
+    .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .btn--oro { background: var(--oro); color: #1f1608; }
+    .btn--oro:hover { background: var(--oro-claro); transform: translateY(-1px); }
+    .btn--borde { border: 1px solid #ffffff33; color: #fff; }
+    .btn--borde:hover { border-color: var(--oro); color: var(--oro-claro); transform: translateY(-1px); }
+    .btn:focus-visible { outline: 2px solid var(--oro-claro); outline-offset: 3px; }
+    .pie { margin-top: 38px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 11.5px; color: #8fa1bd; letter-spacing: .04em; }
+    .pie img { height: 30px; width: auto; opacity: .9; }
+    .entra { animation: subir .7s cubic-bezier(.2, .7, .2, 1) both; }
+    .entra.d1 { animation-delay: .12s; } .entra.d2 { animation-delay: .22s; } .entra.d3 { animation-delay: .32s; } .entra.d4 { animation-delay: .42s; }
+    @keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes ondear { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-8deg) scaleX(.86); } }
+    @keyframes titilar { 0%, 100% { opacity: .85; } 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="escena">
+    <div class="dibujo entra" aria-hidden="true">
+      <div class="num">{{ codigo }}</div>
+      <svg viewBox="0 0 480 250">
+        <g transform="translate(60 34)">
+        <circle class="luna" cx="302" cy="34" r="16"/>
+        <!-- dragón que cruza el cielo, detrás de las torres -->
+        <g class="p" transform="translate(0 14)"><g class="vuelo"><g class="planeo">
+          <g class="ala" opacity=".55"><path class="vino" d="M-6 0L-16-20-8-16-4-25 1-15 8-19 5 0z"/></g>
+          <path class="rojo" d="M-46 3l6-5 1 4C-28 5-20-3-8-4 2-5 8-4 12-9c3-4 8-5 12-3l8 4-7 2c-4 1-5 5-9 8C10 8-2 8-12 7c-10-1-18 1-27-1l-2 3z"/>
+          <path class="crema" d="M17-13l-5-6 1 7zM22-9a1 1 0 1 0 .1 0z"/>
+          <g class="ala"><path class="rojo" d="M-4 0L-12-24-3-19 2-29 7-18 15-22 8 0z"/><path class="linea" stroke-width=".8" d="M-12-24L0 0 2-29M15-22L4 0"/></g>
+        </g></g></g>
+        <!-- heraldo en la torre derecha: toca la trompeta -->
+        <g class="p" transform="translate(249 92)">
+          <path class="verde" d="M-6 0v-17q6-4 12 0V0z"/><circle class="piel" cy="-24" r="5"/><path class="rojo" d="M-6-26q6-8 12 0zM4-29q6-5 8 0-4-1-7 3z"/>
+          <g transform="translate(-3 -21)"><g class="toca"><path class="oro" d="M0-1.2L-13-1.2-19-5V5l6-3.800H0z"/><path class="rojo" d="M-11 1.200H-3v8l-4-2.500-4 2.500z"/></g></g>
+          <g transform="translate(-25 -24)"><path class="nota linea" d="M0 0v-7l5-1.500v7"/><path class="nota b linea" d="M-2 5l-6 2"/><path class="nota c linea" d="M-1-3l-5-4"/></g>
+        </g>
+        <!-- torres laterales -->
+        <path class="muro" d="M34 206V82h10v-10h10v10h10v-10h10v10h10v-10h8v134z"/>
+        <path class="muro" d="M234 206V82h10v-10h10v10h10v-10h10v10h10v-10h8v134z"/>
+        <!-- torre central -->
+        <path class="muro" d="M146 112V52h9v-10h9v10h8v-10h8v10h8v-10h9v10h9v60z"/>
+        <!-- el Rey, preocupado, va y viene por la muralla -->
+        <g class="p" transform="translate(104 126)"><g class="ronda"><g class="bote">
+          <path class="vino" d="M-8 0l2-19q6-3 12 0l2 19z"/><path class="crema" d="M-2-20h4V0h-4z"/><circle class="piel" cy="-25" r="5"/>
+          <path class="acero" d="M-5-24q5 12 10 0-5 3-10 0z"/><path class="oro" d="M-6-28v-7l3 3 3-5 3 5 3-3v7z"/><circle class="tinta" cx="2.500" cy="-26" r=".8"/>
+        </g></g></g>
+        <!-- muralla del frente -->
+        <path class="muro" d="M92 206V116h9v-9h9v9h9v-9h9v9h9v-9h9v9h9v-9h9v9h9v-9h9v9h9v-9h9v9h9v-9h9v9h9v-9h9v9h1v90z"/>
+        <!-- puerta con reja (el puente está alzado) -->
+        <path class="hueco" d="M156 206v-40a24 24 0 0 1 48 0v40z"/>
+        <path class="reja" d="M164 206v-48M172 206v-54M180 206v-56M188 206v-54M196 206v-48M157 172h46M157 186h46M157 199h46"/>
+        <path class="cadena" d="M158 150L120 124M202 150L240 124"/>
+        <!-- ventanas -->
+        <path class="ventana" d="M58 120a5 5 0 0 1 10 0v14h-10z"/>
+        <path class="ventana b" d="M258 120a5 5 0 0 1 10 0v14h-10z"/>
+        <path class="ventana c" d="M175 66a5 5 0 0 1 10 0v14h-10z"/>
+        <path class="ventana b" d="M58 156a5 5 0 0 1 10 0v12h-10z"/>
+        <path class="ventana" d="M258 156a5 5 0 0 1 10 0v12h-10z"/>
+        <!-- banderas -->
+        <path class="asta" d="M68 72V44M180 42V12M268 72V44"/>
+        <path class="bandera" d="M68 45h22l-6 6 6 6H68z"/>
+        <path class="bandera b" d="M180 13h24l-6 6.5 6 6.5h-24z"/>
+        <path class="bandera c" d="M268 45h22l-6 6 6 6h-22z"/>
+        <!-- cartel colgado en la reja -->
+        <rect x="160" y="176" width="40" height="16" rx="3" fill="#D4A24C"/>
+        <text class="cartel" x="180" y="188" text-anchor="middle">{{ codigo }}</text>
+        <path class="suelo" d="M-52 206h464"/>
+        <!-- caballero de guardia -->
+        <g class="p" transform="translate(-30 206)"><g class="patrulla">
+          <g transform="translate(-1.500 -13)"><path class="pierna paso" d="M0 0v11.500"/></g><g transform="translate(1.500 -13)"><path class="pierna paso b" d="M0 0v11.500"/></g>
+          <g class="bote">
+            <path class="rojo" d="M-5-27q-9 8-7 18l8-3z"/><rect class="acero" x="-6" y="-28" width="12" height="17" rx="3"/>
+            <path class="acero" d="M-6-31a6 7 0 0 1 12 0v4H-6z"/><path class="tinta" d="M0-33h6v1.800H0z"/><path class="rojo" d="M-1-37q-9-6-10 4 4-4 9-2z"/>
+            <path class="linea" d="M10-3v-42"/><path class="crema" d="M10-52l3 8h-6z"/>
+            <path class="oro" d="M-3-25h9v7q0 5-4.500 7Q-3-13-3-18z"/><path class="vino" d="M.7-23.500h1.600v10H.7zM-1.500-20.300h6v1.600h-6z"/>
+          </g>
+        </g></g>
+        <!-- herrero que repara la puerta -->
+        <g class="p" transform="translate(222 206)">
+          <path class="pierna" style="stroke:#5a3a20" d="M-2-11v9.500M4-11v9.500"/><path class="crema" d="M-6-27q7-3 13 0v17H-6z"/><path class="cuero" d="M-6-22h8l2 14H-7z"/>
+          <circle class="piel" cy="-32" r="5.500"/><path class="cuero" d="M-5.500-32q4 4 9-1l1 3q-5 9-10 2zM-5-34q5-8 11 0z"/>
+          <g transform="translate(-2 -24)"><g class="martillo"><path class="piel" d="M1-2l-11 3 1 3L2 2z"/><path class="cuero" d="M-11-5h2V5h-2z"/><path class="acero" d="M-15-10h8v6h-8z"/></g></g>
+          <g transform="translate(-18 -30)"><path class="chispa linea" d="M-3-3l-4-4M0-4v-6M-4 1l-6 1M-3 4l-4 4"/></g>
+        </g>
+        <!-- bufón que entretiene la espera -->
+        <g class="p" transform="translate(344 206)">
+          <path class="pierna" style="stroke:#3F8F7A" d="M-3-12v10.500"/><path class="pierna" style="stroke:#B5403A" d="M3-12v10.500"/>
+          <path class="verde" d="M-6-11v-13q3-3 6-3v18z"/><path class="rojo" d="M6-11v-13q-3-3-6-3v18z"/>
+          <circle class="piel" cy="-31" r="5"/><path class="verde" d="M0-34q-3-7-11-2l2 4q4-2 5 1z"/><path class="rojo" d="M0-34q3-7 11-2l-2 4q-4-2-5 1z"/>
+          <circle class="oro" cx="-11" cy="-33" r="1.600"/><circle class="oro" cx="11" cy="-33" r="1.600"/>
+          <g transform="translate(-5 -23)"><path class="mano linea" style="stroke:#3F8F7A;stroke-width:3" d="M0 0l-7 6 3 1"/></g><g transform="translate(5 -23)"><path class="mano b linea" style="stroke:#B5403A;stroke-width:3" d="M0 0l7 6-3 1"/></g>
+          <g transform="translate(0 -23)"><circle class="malabar oro" r="2.600"/><circle class="malabar b crema" r="2.600"/><circle class="malabar c rojo" r="2.600"/></g>
+        </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="ceja entra d1">{{ ceja }}</div>
+    <h1 class="entra d2">{{ titulo }}</h1>
+    <p class="lema entra d3">{{ mensaje }}</p>
+    <div class="acciones entra d4">
+      {% if reintentar %}<a class="btn btn--oro" href="" data-reintentar>
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 4v7h-7"/></svg>
+        Reintentar
+      </a>{% else %}<a class="btn btn--oro" href="{% if es_portal %}/{% else %}/admin/{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        Volver al inicio
+      </a>{% endif %}
+      {% if not es_portal and not reintentar %}<a class="btn btn--borde" href="/admin/login">
+        <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Ir al inicio de sesión
+      </a>{% endif %}
+    </div>
+
+    <footer class="pie entra d4">
+      {% if es_portal %}<img src="{% static 'comun/img/logo-apilado-dorado.png' %}" alt="El Castillo de Chancay" height="30">
+      <span>El Castillo de Chancay · El Rey Invita</span>{% else %}<img src="{% static 'panel/logo-castillo-horizontal.svg' %}" alt="El Castillo de Chancay" width="88" height="30">
+      <span>El Castillo de Chancay · Redes y Telecomunicaciones</span>{% endif %}
+    </footer>
+  </main>
+</body>
+</html>

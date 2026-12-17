@@ -8,6 +8,7 @@
  *   barra oscura (marca + módulos) | secciones del módulo | barra superior y contenido
  *   Navegación por la dirección: #modulo, #modulo/submodulo o #modulo/<id> (ficha de un cliente).
  */
+import { cuandoVuelva } from "../comun/caida";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Antenas from "./Antenas";
 import { api, avisos as avisosApi, type Antenas as DatosAntenas, type Evento, type Yo } from "./api";
@@ -154,6 +155,9 @@ export default function App() {
     window.addEventListener("hashchange", irA);
     return () => { clearInterval(t); window.removeEventListener("hashchange", irA); };
   }, [yo, irA, actualizarAvisos]);
+
+  // Al volver el servidor se recarga solo la vista abierta, sin perder lo que se estaba escribiendo
+  useEffect(() => cuandoVuelva(() => { if (yo) recargar(rutaRef.current.vista); else location.reload(); }), [yo, recargar]);
 
   /* ---------------- tamaño: los gráficos se ajustan al nuevo ancho sin animarse ---------------- */
   const redibujarQuieto = useCallback(() => {

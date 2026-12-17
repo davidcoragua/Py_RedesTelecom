@@ -11,9 +11,11 @@ las acciones de cambio solo el rol Soporte; con contraseña temporal solo se pue
 """
 from __future__ import annotations
 
+import hashlib
+
 from django.conf import settings
 from django.http import HttpResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
@@ -22,6 +24,7 @@ from rest_framework.response import Response
 
 from nucleo.interfaz import pagina_react
 from nucleo.seguridad import ip_cliente
+from nucleo.vistas import pagina_caida
 
 from . import autenticacion, metricas, usuarios
 from .api import COOKIE, ClaveDefinitiva, ConSesion, EsSoporte, SesionCastillo
@@ -54,6 +57,19 @@ def pagina_login(request):
     if autenticacion.usuario_de(request.COOKIES.get(COOKIE)):
         return redirect("panel:inicio")
     return pagina_react(request, "login.html")
+
+
+@require_GET
+def caida(request):
+    """Página del castillo que el navegador guarda para cuando el servidor no responda."""
+    return HttpResponse(pagina_caida())
+
+
+@require_GET
+def service_worker(request):
+    """Muestra esa página si se abre /admin con el servidor apagado (necesita HTTPS o localhost)."""
+    version = hashlib.sha256(pagina_caida().encode()).hexdigest()[:12]
+    return render(request, "panel/sw.js", {"version": version}, content_type="text/javascript; charset=utf-8")
 
 
 # ---------------------------------------------------------------- ingreso nivel 3 (sin sesión: CSRF de Django)

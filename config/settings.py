@@ -130,6 +130,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "nucleo.middleware.CabecerasDeSeguridad",
+    "nucleo.middleware.BaseDeDatosCaida",
 ]
 ROOT_URLCONF = "config.urls"          # en desarrollo: portal y panel juntos
 URLCONF_PORTAL = "config.urls_portal"

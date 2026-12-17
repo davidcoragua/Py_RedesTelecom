@@ -13,6 +13,8 @@ urlpatterns = [
     path("admin", RedirectView.as_view(url="/admin/")),
     path("admin/", views.inicio, name="inicio"),
     path("admin/login", views.pagina_login, name="login"),
+    path("admin/caida", views.caida),
+    path("admin/sw.js", views.service_worker),
     path("admin/api/login", views.login),
     path("admin/api/login-totp", views.login_totp),
     path("admin/api/logout", views.logout),
