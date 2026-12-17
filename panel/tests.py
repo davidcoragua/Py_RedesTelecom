@@ -4,12 +4,15 @@
 # Versión: V1.0
 
 """Pruebas de la Plataforma de Redes y Telecomunicaciones: ingreso, sesiones, permisos, CSRF y datos."""
+import base64
 import hashlib
+import hmac
 import json
 import secrets
+import time
 
 import pyotp
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 
 from nucleo.bd import tabla, valor
 
@@ -180,3 +183,31 @@ class PlataformaTests(TestCase):
     def test_nombres_del_estandar(self):
         self.assertEqual(tabla("VISITA"), "TB_DE_CHBD015_VISITA")
         self.assertEqual(Usuario._meta.db_table, "TB_DE_CHBD015_USUARIO")
+
+    # -------------------------------------------------------- tablero dentro del ERP
+    def pase(self, clave="clave-de-prueba", **cambios):
+        d = {"uso": "consulta", "codigo": "CH0002", "ip": "10.0.0.5", "sistema": "redes", "vence": int(time.time()) + 30,
+             "unico": secrets.token_urlsafe(18), **cambios}
+        cuerpo = base64.urlsafe_b64encode(json.dumps(d).encode()).decode()
+        return cuerpo + "." + hmac.new(clave.encode(), cuerpo.encode(), hashlib.sha256).hexdigest()
+
+    def pedir_tablero(self, pase, **datos):
+        return Client().post("/redes/api/v1/erp/tablero", json.dumps({"pase": pase, **datos}), content_type="application/json")
+
+    def test_tablero_erp_cerrado_sin_clave(self):
+        self.assertEqual(self.pedir_tablero(self.pase(clave="")).status_code, 403)
+
+    @override_settings(PASE_ERP_CLAVE="clave-de-prueba")
+    def test_tablero_erp(self):
+        pase = self.pase()
+        r = self.pedir_tablero(pase, anio="2026", mes="3")
+        self.assertEqual(r.status_code, 200, r.content)
+        d = r.json()
+        self.assertEqual((d["resumen"]["rango"]["desde"], d["resumen"]["rango"]["hasta"]), ("2026-03-01", "2026-03-31"))
+        self.assertNotIn("recientes", d["resumen"])                         # sin nombres de visitantes
+        self.assertEqual(self.pedir_tablero(pase).status_code, 403)          # un pase sirve una sola vez
+        for malo in (self.pase(clave="otra"), self.pase(vence=int(time.time()) - 1), self.pase(sistema="finanzas"),
+                     self.pase(uso="ingreso"), self.pase(codigo="CH9999"), None, "x.y", "ñ"):
+            self.assertEqual(self.pedir_tablero(malo).status_code, 403, malo)
+        Usuario.objects.filter(cod_usuario="CH0002").update(flg_activo=0)
+        self.assertEqual(self.pedir_tablero(self.pase()).status_code, 403)

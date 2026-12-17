@@ -26,7 +26,7 @@ from nucleo.interfaz import pagina_react
 from nucleo.seguridad import ip_cliente
 from nucleo.vistas import pagina_caida
 
-from . import autenticacion, metricas, usuarios
+from . import autenticacion, erp, metricas, usuarios
 from .api import COOKIE, ClaveDefinitiva, ConSesion, EsSoporte, SesionCastillo
 from .models import ROLES
 
@@ -199,3 +199,15 @@ def exportar(request):
     respuesta = HttpResponse(libro, content_type=TIPO_XLSX)
     respuesta["Content-Disposition"] = f'attachment; filename="{settings.NOMBRE_BD}_Visitas_{d}_a_{h}.xlsx"'
     return respuesta
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def tablero_erp(request):
+    """Dashboard para el ERP. Lo llama su servidor: la autenticación es la firma del pase (panel/erp.py)."""
+    datos = request.data if isinstance(request.data, dict) else {}
+    quien, error = erp.usuario_del_pase(datos.get("pase"))
+    if not quien:
+        return Response({"ok": False, "error": error}, status=403)
+    return Response(erp.tablero(datos.get("anio"), datos.get("mes")))

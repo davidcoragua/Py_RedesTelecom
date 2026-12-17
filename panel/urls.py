@@ -28,4 +28,5 @@ urlpatterns = [
     path("admin/api/usuarios", views.lista_usuarios),
     path("admin/api/usuarios/<int:uid>", views.usuario),
     path("admin/exportar.xlsx", views.exportar),
+    path("redes/api/v1/erp/tablero", views.tablero_erp),   # la ruta que usa el ERP para cada sistema
 ]

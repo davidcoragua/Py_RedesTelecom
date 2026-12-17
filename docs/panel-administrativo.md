@@ -83,3 +83,12 @@ pasos** de quien perdió o cambió de celular: sus sesiones se cierran y en su p
 - Siempre queda al menos una cuenta activa de Soporte: nadie puede desactivarse ni quitarse el área a sí mismo.
 - Queda registro de auditoría: ingresos, intentos fallidos, bloqueos, accesos denegados, cambios de cuentas y antenas, y descargas de Excel, con fecha e IP.
 - Detalle completo (OWASP ASVS 5.0 y Top 10:2025): [seguridad-owasp.md](seguridad-owasp.md).
+
+## Dashboard dentro del ERP
+
+El ERP muestra los totales de esta plataforma en **Tecnología › Redes y Telecomunicaciones**. Su servidor los pide a
+`POST /redes/api/v1/erp/tablero` con un pase firmado (ver `panel/erp.py`).
+
+- Se enciende poniendo la misma clave en `PASE_ERP_CLAVE` (aquí) y `PASE_REDES_CLAVE` (ERP).
+- Cada persona necesita una cuenta activa aquí con su mismo código CH.
+- Solo viajan totales, gráficos y antenas. Los datos de los visitantes se ven únicamente en esta plataforma.

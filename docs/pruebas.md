@@ -12,7 +12,7 @@
 .venv\Scripts\python manage.py test
 ```
 
-Ejecuta **28 pruebas** (`portal/tests.py`, `panel/tests.py` y `nucleo/tests.py`) en PostgreSQL, sobre una base temporal
+Ejecuta **30 pruebas** (`portal/tests.py`, `panel/tests.py` y `nucleo/tests.py`) en PostgreSQL, sobre una base temporal
 `test_CHBD015_RYT` que Django crea y borra al terminar, con el esquema del entorno **DE** (`TB_DE_CHBD015_*`). No tocan
 la base real. Necesitan el `.env` de desarrollo (`DB_*` del rol `chbd015_ryt_app`, que en DE puede crear la base de
 pruebas). Cubren:
@@ -22,6 +22,7 @@ pruebas). Cubren:
 | Portal WiFi | La pantalla en cualquier dirección (UniFi y detección de portal cautivo), redirección de `/guest/s/<sitio>`, que la plataforma no exista en el puerto del WiFi, registro con campos de auditoría (`USR_CREACION = PORTAL`), segunda visita sin duplicar, validación, solo JSON y límite por IP. |
 | Plataforma | Ingreso nivel 3 (sin el código TOTP no hay sesión, QR la primera vez, secreto cifrado, código incorrecto, código repetido, desafío alterado, reinicio del TOTP por Soporte), cookie `HttpOnly`/`SameSite=Strict`, hash Argon2id, mismo mensaje con código inexistente, bloqueo tras 5 intentos, CSRF obligatorio, cierre de sesión lógico (`FLG_ACTIVO = 0`), API sin sesión, cambio de hash antiguo a Argon2id, permisos del rol Comercial, contraseña temporal, política de contraseñas y códigos genéricos, que siempre quede un Soporte, antenas, Excel y nombres del estándar. |
 | Pantalla de caída | Página del castillo en 404 y con la base caída (503, sin detalles técnicos), API en JSON, el puerto del WiFi no menciona la plataforma y service worker. |
+| Tablero para el ERP | Pase firmado: clave, vencimiento, destino, uso, un solo uso, cuenta activa; sin datos personales. |
 | Datos demo | `cargar_demo` llena una base vacía con datos ficticios y se niega a mezclar datos en una base que ya tiene. |
 
 ## Probar en tu computadora con datos demo (sin UniFi)

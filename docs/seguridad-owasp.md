@@ -24,6 +24,7 @@
 | `panel/claves.py` | Argon2id, política de contraseñas y bloqueo de cuentas genéricas |
 | `panel/autenticacion.py` | Ingreso nivel 3 (contraseña + TOTP), bloqueo, sesiones y cambio de contraseña |
 | `panel/totp.py` | TOTP (RFC 6238), secreto cifrado con Fernet, QR local y protección contra códigos repetidos |
+| `panel/erp.py` | Tablero para el ERP: pase HMAC-SHA256 de un solo uso (30 s), cuenta activa y solo totales, sin datos personales |
 | `panel/api.py` | Autenticación de Django REST Framework con cookie + CSRF, permisos por rol y errores genéricos |
 | `panel/views.py` | Vistas de la API (Django REST Framework), cookie de sesión y Excel |
 | `base-de-datos/postgres/` | Roles de PostgreSQL con mínimo privilegio, sin `DELETE` y auditoría de solo anexar |
@@ -66,7 +67,7 @@
 
 ## Pruebas
 
-`.venv\Scripts\python manage.py test` ejecuta 28 pruebas automáticas en PostgreSQL que incluyen controles de seguridad: TOTP obligatorio, código repetido, desafío alterado, CSRF,
+`.venv\Scripts\python manage.py test` ejecuta 30 pruebas automáticas en PostgreSQL que incluyen controles de seguridad: TOTP obligatorio, código repetido, desafío alterado, CSRF,
 bloqueo, mismo mensaje con código inexistente, Argon2id, cookie de sesión, roles, contraseña temporal, política de
 contraseñas, cierre de sesión lógico y separación de puertos (ver [pruebas.md](pruebas.md)). Se recomienda además un
 escaneo de **OWASP ZAP** contra `http://<servidor>/` y `https://<servidor>:8088/admin`, y **Bandit** sobre el código.

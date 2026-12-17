@@ -246,6 +246,7 @@ PANEL_HOST = texto("ADMIN_HOST") or PORTAL_HOST
 PANEL_PUERTO = entero("ADMIN_PORT", 8088, 1, 65535)          # el panel nunca en el puerto del WiFi
 PANEL_TLS_CERT = texto("ADMIN_TLS_CERT")
 PANEL_TLS_KEY = texto("ADMIN_TLS_KEY")
+PASE_ERP_CLAVE = texto("PASE_ERP_CLAVE")   # la misma que PASE_REDES_CLAVE del ERP; vacía = sin tablero en el ERP
 ERP_PUERTO = entero("ERP_PORT", 8090, 1, 65535)               # «Regresar al Reino»
 
 # ---------------------------------------------------------------- portal WiFi
