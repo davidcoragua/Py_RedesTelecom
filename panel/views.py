@@ -22,7 +22,6 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from nucleo.interfaz import pagina_react
 from nucleo.seguridad import ip_cliente
 from nucleo.vistas import pagina_caida
 
@@ -48,7 +47,7 @@ def _texto(datos, clave: str, largo: int = 200) -> str:
 def inicio(request):
     if not autenticacion.usuario_de(request.COOKIES.get(COOKIE)):
         return redirect("panel:login")
-    return pagina_react(request, "panel.html", {"ERP_PUERTO": str(settings.ERP_PUERTO)})
+    return render(request, "panel/panel.html", {"ERP_PUERTO": str(settings.ERP_PUERTO)})
 
 
 @require_GET
@@ -56,7 +55,7 @@ def inicio(request):
 def pagina_login(request):
     if autenticacion.usuario_de(request.COOKIES.get(COOKIE)):
         return redirect("panel:inicio")
-    return pagina_react(request, "login.html")
+    return render(request, "panel/login.html")
 
 
 @require_GET
