@@ -88,9 +88,11 @@ def login(request):
     codigo, clave = _texto(request.data, "usuario", 60).strip(), _texto(request.data, "clave")
     if not codigo or not clave:
         return Response({"ok": False, "error": "Ingresa tu usuario y contraseña."}, status=400)
-    paso, error = autenticacion.verificar_clave(codigo, clave, ip_cliente(request))
+    paso, error = autenticacion.verificar_clave(codigo, clave, ip_cliente(request), request.headers.get("User-Agent", ""))
     if not paso:
         return Response({"ok": False, "error": error}, status=429 if "intentos" in error else 401)
+    if token := paso.pop("token", None):   # TOTP en pausa (solo DE): la sesión ya está abierta
+        return _con_sesion(request, token, paso)
     return Response({"ok": True, **paso})
 
 
@@ -105,7 +107,11 @@ def login_totp(request):
                                                    ip_cliente(request), request.headers.get("User-Agent", ""))
     if not token:
         return Response({"ok": False, "error": error}, status=429 if "intentos" in error else 401)
-    respuesta = Response({"ok": True})
+    return _con_sesion(request, token)
+
+
+def _con_sesion(request, token: str, datos: dict | None = None):
+    respuesta = Response({"ok": True, **(datos or {})})
     respuesta.set_cookie(COOKIE, token, max_age=int(autenticacion.duracion_maxima().total_seconds()), path="/admin",
                          httponly=True, samesite="Strict", secure=request.is_secure())
     return respuesta

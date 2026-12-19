@@ -52,6 +52,9 @@ class Command(BaseCommand):
         log.info("🏰 %s (%s · entorno %s) · BD: %s", "Plataforma de Redes y Telecomunicaciones", settings.NOMBRE_BD,
                  settings.ENTORNO, settings.DATABASES["default"]["NAME"])
 
+        if not settings.TOTP_OBLIGATORIO:
+            log.warning("⚠ Doble autenticación en pausa (TOTP_OBLIGATORIO=false, solo en DE): se ingresa con usuario y contraseña.")
+
         servidores = []
         separado = settings.PANEL_PUERTO != settings.PORTAL_PUERTO
         try:

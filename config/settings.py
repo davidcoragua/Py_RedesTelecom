@@ -94,6 +94,9 @@ def _llave_totp() -> bytes:
     return archivo.read_bytes().strip()
 
 
+# Código de la app de autenticación en cada ingreso. Solo en DE se puede pausar (TOTP_OBLIGATORIO=false): en QA y PR
+# siempre se exige, aunque el .env diga otra cosa (A07).
+TOTP_OBLIGATORIO = ENTORNO != "DE" or texto("TOTP_OBLIGATORIO", "true").lower() != "false"
 TOTP_LLAVE = _llave_totp()   # si se pierde, cada colaborador vuelve a configurar su TOTP
 DEBUG = booleano("DJANGO_DEBUG", False)
 

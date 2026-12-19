@@ -67,12 +67,14 @@
 
 ## Pruebas
 
-`.venv\Scripts\python manage.py test` ejecuta 30 pruebas automáticas en PostgreSQL que incluyen controles de seguridad: TOTP obligatorio, código repetido, desafío alterado, CSRF,
+`.venv\Scripts\python manage.py test` ejecuta 32 pruebas automáticas en PostgreSQL que incluyen controles de seguridad: TOTP obligatorio, código repetido, desafío alterado, CSRF,
 bloqueo, mismo mensaje con código inexistente, Argon2id, cookie de sesión, roles, contraseña temporal, política de
 contraseñas, cierre de sesión lógico y separación de puertos (ver [pruebas.md](pruebas.md)). Se recomienda además un
 escaneo de **OWASP ZAP** contra `http://<servidor>/` y `https://<servidor>:8088/admin`, y **Bandit** sobre el código.
 
 ## Lista de verificación antes de pasar a PR
+
+- [ ] Doble autenticación activa: en desarrollo está en pausa con `TOTP_OBLIGATORIO=false`; en QA y PR siempre se exige.
 
 La firma Desarrollo y la revisa Tecnología antes de cada pase a producción.
 

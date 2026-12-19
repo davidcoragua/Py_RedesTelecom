@@ -9,6 +9,7 @@ Ingreso en dos pasos:
   1. Código de colaborador + contraseña (Argon2id). Si son correctos se entrega un «desafío» firmado de 5 minutos.
   2. Código TOTP de 6 dígitos. La primera vez, el colaborador escanea el QR y confirma con su primer código.
      Solo entonces se abre la sesión: sin segundo factor no hay acceso.
+En desarrollo (DE) el paso 2 se puede pausar con TOTP_OBLIGATORIO=false; en QA y PR no.
 
   · Token de sesión nuevo en cada ingreso; en la base solo su SHA-256.
   · Cierre por inactividad (ADMIN_IDLE_MINUTES) y duración máxima absoluta de 12 horas.
@@ -54,8 +55,9 @@ def _espera(claves) -> str | None:
 
 
 # ---------------------------------------------------------------- paso 1: contraseña
-def verificar_clave(codigo: str, clave: str, ip: str) -> tuple[dict | None, str]:
-    """({paso, desafio[, secreto, qr]}, "") si la contraseña es correcta; (None, mensaje) si no."""
+def verificar_clave(codigo: str, clave: str, ip: str, user_agent: str) -> tuple[dict | None, str]:
+    """({paso, desafio[, secreto, qr]}, "") si la contraseña es correcta; (None, mensaje) si no.
+    Con el TOTP en pausa (solo DE) devuelve {paso: "listo", token} con la sesión ya abierta."""
     claves_bloqueo = (f"ip:{ip}", f"codigo:{codigo.lower()}")
     error = _espera(claves_bloqueo)
     if error:
@@ -73,6 +75,11 @@ def verificar_clave(codigo: str, clave: str, ip: str) -> tuple[dict | None, str]
     cambios = {}
     if renovar:   # hash de la base anterior o de un algoritmo viejo: se vuelve a guardar con Argon2id
         cambios.update(des_clave_hash=hash_clave(clave), usr_modificacion=u.cod_usuario, fhr_modificacion=ahora())
+    if not settings.TOTP_OBLIGATORIO:
+        if cambios:
+            Usuario.objects.filter(pk=u.pk).update(**cambios)
+        bloqueo.limpiar(*claves_bloqueo)
+        return {"paso": "listo", "token": _abrir_sesion(u, ip, user_agent, "solo contraseña")}, ""
     respuesta = {"paso": "totp" if u.flg_totp_activo else "configurar",
                  "desafio": signing.dumps({"u": u.id}, salt=SAL_DESAFIO)}
     if not u.flg_totp_activo:   # primera vez: se prepara (o se reutiliza) el secreto y se muestra el QR
@@ -82,6 +89,17 @@ def verificar_clave(codigo: str, clave: str, ip: str) -> tuple[dict | None, str]
     if cambios:
         Usuario.objects.filter(pk=u.pk).update(**cambios)
     return respuesta, ""
+
+
+def _abrir_sesion(u: Usuario, ip: str, user_agent: str, metodo: str) -> str:
+    token, t = nuevo_token(), ahora()
+    with transaction.atomic():
+        Usuario.objects.filter(pk=u.pk).update(fhr_ultimo_acceso=t)
+        Sesion.objects.create(cod_token_hash=hash_token(token), usuario=u, cod_ip=ip, des_user_agent=user_agent[:300],
+                              fhr_expira=t + _inactividad(), usr_creacion=u.cod_usuario, fhr_creacion=t)
+    log.info("✔ Ingreso a la plataforma: %s desde %s", para_log(u.cod_usuario), ip)
+    auditar("login_ok", f"ingresó a la plataforma ({metodo})", ip, u)
+    return token
 
 
 # ---------------------------------------------------------------- paso 2: TOTP y sesión
@@ -106,19 +124,10 @@ def completar_ingreso(desafio: str, codigo_totp: str, ip: str, user_agent: str) 
         auditar("login_fallido", "código de verificación incorrecto", ip, u)
         return None, "El código de verificación no es correcto."
     bloqueo.limpiar(*claves_bloqueo)
-    token, t = nuevo_token(), ahora()
-    with transaction.atomic():
-        cambios = {"fhr_ultimo_acceso": t}
-        if not u.flg_totp_activo:
-            cambios.update(flg_totp_activo=1, usr_modificacion=u.cod_usuario, fhr_modificacion=t)
-        Usuario.objects.filter(pk=u.pk).update(**cambios)
-        Sesion.objects.create(cod_token_hash=hash_token(token), usuario=u, cod_ip=ip, des_user_agent=user_agent[:300],
-                              fhr_expira=t + _inactividad(), usr_creacion=u.cod_usuario, fhr_creacion=t)
     if not u.flg_totp_activo:
+        Usuario.objects.filter(pk=u.pk).update(flg_totp_activo=1, usr_modificacion=u.cod_usuario, fhr_modificacion=ahora())
         auditar("totp_activado", "configuró su verificación en dos pasos", ip, u)
-    log.info("✔ Ingreso a la plataforma: %s desde %s", para_log(u.cod_usuario), ip)
-    auditar("login_ok", "ingresó a la plataforma (contraseña + TOTP)", ip, u)
-    return token, ""
+    return _abrir_sesion(u, ip, user_agent, "contraseña + TOTP"), ""
 
 
 # ---------------------------------------------------------------- sesión

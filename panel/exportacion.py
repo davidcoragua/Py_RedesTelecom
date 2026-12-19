@@ -142,7 +142,7 @@ def _valor_antena(k: str, f: dict, n: int):
     if k == "horaPico":
         return None if f["horaPico"] is None else f"{f['horaPico']:02d}:00"
     if k == "diaPico":
-        return None if f["diaPico"] is None else DIAS[(f["diaPico"] - 1) % 7]   # 0 = domingo en SQLite
+        return None if f["diaPico"] is None else DIAS[(f["diaPico"] - 1) % 7]   # 0 = domingo
     if k == "ultima":
         return _lima(f["ultima"])
     return f.get(k)

@@ -12,7 +12,7 @@
 .venv\Scripts\python manage.py test
 ```
 
-Ejecuta **30 pruebas** (`portal/tests.py`, `panel/tests.py` y `nucleo/tests.py`) en PostgreSQL, sobre una base temporal
+Ejecuta **32 pruebas** (`portal/tests.py`, `panel/tests.py` y `nucleo/tests.py`) en PostgreSQL, sobre una base temporal
 `test_CHBD015_RYT` que Django crea y borra al terminar, con el esquema del entorno **DE** (`TB_DE_CHBD015_*`). No tocan
 la base real. Necesitan el `.env` de desarrollo (`DB_*` del rol `chbd015_ryt_app`, que en DE puede crear la base de
 pruebas). Cubren:
@@ -42,7 +42,7 @@ $env:DEMO_PASS="<tu clave de prueba>"; .venv\Scripts\python manage.py cargar_dem
 ```
 
 Crea 7 antenas del castillo, 450 visitantes inventados (correos `@example.com`), sus visitas de los últimos 90 días y
-dos cuentas: **CH0001** (Soporte) y **CH0002** (Comercial), ambas con la contraseña de `DEMO_PASS`. Siempre genera los
+dos cuentas: **CH0347** (Soporte) y **CH0002** (Comercial), ambas con la contraseña de `DEMO_PASS`. Siempre genera los
 mismos datos, así las capacitaciones se pueden repetir. Solo funciona en el entorno `DE`. En el primer ingreso de cada
 cuenta la plataforma muestra un QR para la app de autenticación (ingreso nivel 3).
 
@@ -57,7 +57,7 @@ Sin `UNIFI_URL` queda en **modo demo**: el portal funciona completo, los registr
 
 **4. Abre:**
 - **Portal:** `http://localhost:5500/guest/s/default/?id=11:22:33:44:55:66&ap=f0:9f:c2:10:00:01&ssid=El%20Rey%20Invita`
-- **Plataforma:** `http://localhost:8088/admin` (código `CH0001` o `CH0002` y la contraseña de `DEMO_PASS`)
+- **Plataforma:** `http://localhost:8088/admin` (código `CH0347` o `CH0002` y la contraseña de `DEMO_PASS`)
 
 Los parámetros `id` (MAC del visitante), `ap` (MAC de la antena) y `ssid` son los que agrega UniFi en producción. Al
 probar a mano puedes poner cualquier MAC válida.

@@ -22,7 +22,7 @@ class DatosDemoTests(TestCase):
         call_command("cargar_demo", dias=10, visitantes=30, stdout=open(os.devnull, "w", encoding="utf-8"))
         self.assertEqual(Visitante.objects.count(), 30)
         self.assertGreaterEqual(Visita.objects.count(), 30)
-        self.assertEqual(set(Usuario.objects.values_list("cod_usuario", flat=True)), {"CH0001", "CH0002"})
+        self.assertEqual(set(Usuario.objects.values_list("cod_usuario", flat=True)), {"CH0347", "CH0002"})
         self.assertTrue(all(c.endswith("@example.com") for c in Visitante.objects.values_list("des_correo", flat=True)))
         with self.assertRaises(CommandError):   # nunca mezcla datos: solo sobre una base vacía
             call_command("cargar_demo", dias=10, visitantes=30, stdout=open(os.devnull, "w", encoding="utf-8"))

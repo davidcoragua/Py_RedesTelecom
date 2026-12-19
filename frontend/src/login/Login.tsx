@@ -60,6 +60,7 @@ export default function Login() {
     try {
       const { r, d } = await enviar("/admin/api/login", { usuario: cod, clave });
       if (r.ok && d.ok) {
+        if (d.paso === "listo") { location.replace("/admin/"); return; }   // TOTP en pausa (solo en desarrollo)
         setClave("");
         setCodigo("");
         setPaso(d.paso === "configurar"

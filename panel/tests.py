@@ -9,9 +9,12 @@ import hashlib
 import hmac
 import json
 import secrets
+import subprocess
+import sys
 import time
 
 import pyotp
+from django.conf import settings
 from django.test import Client, TestCase, override_settings
 
 from nucleo.bd import tabla, valor
@@ -83,6 +86,20 @@ class PlataformaTests(TestCase):
         self.assertEqual(paso2["paso"], "totp")
         self.assertNotIn("secreto", paso2)                           # ya configurado: no se vuelve a mostrar
         self.assertEqual(self.post("/admin/api/login-totp", {"desafio": paso2["desafio"], "codigo": bueno}, otro).status_code, 401)
+
+    @override_settings(TOTP_OBLIGATORIO=False)
+    def test_totp_en_pausa(self):
+        self.assertEqual(self.post("/admin/api/login", {"usuario": "CH0001", "clave": "otra clave cualquiera"}).status_code, 401)
+        r = self.post("/admin/api/login", {"usuario": "CH0001", "clave": CLAVE})
+        self.assertEqual(r.json(), {"ok": True, "paso": "listo"})            # el token solo viaja en la cookie
+        self.assertTrue(r.cookies["castillo_admin"]["httponly"])
+        self.assertEqual(self.c.get("/admin/api/yo").json()["usuario"], "CH0001")
+
+    def test_totp_solo_se_pausa_en_desarrollo(self):
+        codigo = "import os; os.environ.update(ENTORNO='{}', TOTP_OBLIGATORIO='false'); from config import settings; print(settings.TOTP_OBLIGATORIO)"
+        for entorno, esperado in (("DE", "False"), ("QA", "True"), ("PR", "True")):
+            r = subprocess.run([sys.executable, "-c", codigo.format(entorno)], capture_output=True, text=True, cwd=settings.BASE_DIR)
+            self.assertEqual(r.stdout.strip(), esperado, r.stderr)
 
     def test_desafio_alterado(self):
         r = self.post("/admin/api/login-totp", {"desafio": "falso:abc", "codigo": "123456"})

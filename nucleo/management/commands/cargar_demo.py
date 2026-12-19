@@ -11,7 +11,7 @@ antenas del castillo, visitantes, dispositivos, visitas, consentimientos y dos c
   · Solo funciona con ENTORNO=DE: el estándar EST-DAT-001 (sección 10) prohíbe datos reales en desarrollo y
     datos ficticios en producción.
   · Los nombres, documentos, correos y celulares son inventados (correo @example.com, reservado para pruebas).
-  · Cuentas: CH0001 (Soporte) y CH0002 (Comercial), con la contraseña de DEMO_PASS o ADMIN_PASS del .env.
+  · Cuentas: CH0347 (Soporte) y CH0002 (Comercial), con la contraseña de DEMO_PASS o ADMIN_PASS del .env.
   · Siempre genera los mismos datos (semilla fija), así las capacitaciones y pruebas se pueden repetir.
 """
 from __future__ import annotations
@@ -83,7 +83,7 @@ class Command(BaseCommand):
         if settings.ENTORNO != "DE":
             raise CommandError("Los datos de demostración solo se cargan en el entorno DE (desarrollo).")
         clave = os.environ.get("DEMO_PASS") or os.environ.get("ADMIN_PASS") or ""
-        error = error_politica(clave, SimpleNamespace(codigo="CH0001", nombre="Administrador de pruebas")) if clave else "falta la contraseña"
+        error = error_politica(clave, SimpleNamespace(codigo="CH0347", nombre="Administrador de pruebas")) if clave else "falta la contraseña"
         if error:
             raise CommandError(f"Define DEMO_PASS (o ADMIN_PASS) con una contraseña válida para las cuentas demo: {error}")
         verificar_esquema()
@@ -94,7 +94,7 @@ class Command(BaseCommand):
         hoy = datetime.now(LIMA).replace(minute=0, second=0, microsecond=0)
         t0 = _iso(datetime.now(UTC))
         with transaction.atomic():
-            crear_o_actualizar("CH0001", clave, "Administrador de pruebas", "soporte", quien=USUARIO_DEMO)
+            crear_o_actualizar("CH0347", clave, "Administrador de pruebas", "soporte", quien=USUARIO_DEMO)
             crear_o_actualizar("CH0002", clave, "Comercial de pruebas", "comercial", quien=USUARIO_DEMO)
 
             antenas = PuntoAcceso.objects.bulk_create([
@@ -167,4 +167,4 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f"✔ Datos demo cargados: {len(antenas)} antenas, {len(personas)} visitantes, {len(visitas)} visitas "
-            f"({dias} días). Cuentas: CH0001 (Soporte) y CH0002 (Comercial)."))
+            f"({dias} días). Cuentas: CH0347 (Soporte) y CH0002 (Comercial)."))
